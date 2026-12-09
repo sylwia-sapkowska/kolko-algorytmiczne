@@ -1,0 +1,12 @@
+// Sylwia Sapkowska
+// Zadanie NWD
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    long long a, b; cin >> a >> b;
+
+    cout << __gcd(a, b) << "\n"; // napiszcie tą funkcje same!!
+
+    return 0;
+}
