@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spotkanie 5: Sumy prefiksowe i dwa wskaźniki</title>
+  <link rel="stylesheet" href="../vendor/reveal/reset.css">
+  <link rel="stylesheet" href="../vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../shared/deck.css">
+  <script src="../vendor/katex/katex.min.js"></script>
+  <script src="../vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+    .reveal pre.code { font-family:var(--mono); font-size:0.78em; line-height:1.45; background:var(--bg-2); border:1px solid var(--line); border-radius:8px; padding:0.5em 0.8em; margin:0.4em 0; white-space:pre; text-align:left; box-shadow:none; width:auto; }
+    .reveal pre.code code { font-size:1em; background:none; padding:0; border-radius:0; max-height:none; }
+    .reveal pre.code .c { color:var(--fg-dim); }
+    /* świąteczne dodatki: płatki śniegu na slajdach tytułowych, sekcjach i ankiecie */
+    .flakes { position:absolute; inset:0; pointer-events:none; }
+    .flakes svg { position:absolute; }
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="flake" viewBox="-20 -20 40 40">
+    <g fill="none" stroke-width="2" stroke-linecap="round">
+      <path d="M0,-18 V18 M-15.6,-9 L15.6,9 M-15.6,9 L15.6,-9"/>
+      <path d="M-4,-14 L0,-10 L4,-14 M-4,14 L0,10 L4,14 M-14.1,-3.5 L-8.7,-5 L-10.1,-10.5 M14.1,3.5 L8.7,5 L10.1,10.5 M-14.1,3.5 L-8.7,5 L-10.1,10.5 M14.1,-3.5 L8.7,-5 L10.1,-10.5"/>
+    </g>
+  </symbol>
+</svg>
+<div class="reveal"><div class="slides">
+
+<!-- ============================================================ -->
+<section class="title-slide">
+  <div class="cols" style="grid-template-columns: 1fr auto; align-items:center">
+    <div>
+      <h1>Spotkanie 5<br>Sumy prefiksowe, dwa wskaźniki i gąsienica</h1>
+      <p class="subtitle">Koło algorytmiki i programowania dla dziewcząt · piątki, 17:00</p>
+      <p class="small interactive-only" style="margin-top:1.5em"><a href="../pdf/05-prefiksy-gasienica.pdf">Wersja PDF</a> (jasna, do druku)</p>
+    </div>
+    <figure style="margin:0">
+<svg viewBox="0 0 320 345" style="width:400px" font-family="Inter, Arial, sans-serif" role="img" aria-label="Choinka ułożona z trójkąta Pascala: każda liczba to suma dwóch liczb nad nią. Na czubku gwiazda, na pniu napis 2026."><polygon points="160.0,4.0 165.3,18.7 180.9,19.2 168.6,28.8 172.9,43.8 160.0,35.0 147.1,43.8 151.4,28.8 139.1,19.2 154.7,18.7" fill="#f2b134"/><rect x="138" y="52" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="160" y="76" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="113" y="94" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="135" y="118" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="163" y="94" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="185" y="118" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="88" y="136" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="110" y="160" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="138" y="136" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="160" y="160" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">2</text><circle cx="182" cy="172" r="6" fill="#ff6b6b"/><rect x="188" y="136" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="210" y="160" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="63" y="178" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="85" y="202" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><circle cx="107" cy="214" r="6" fill="#f2b134"/><rect x="113" y="178" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="135" y="202" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">3</text><rect x="163" y="178" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="185" y="202" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">3</text><circle cx="207" cy="214" r="6" fill="#b18cff"/><rect x="213" y="178" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="235" y="202" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="38" y="220" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="60" y="244" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><circle cx="82" cy="256" r="6" fill="#f07ac8"/><rect x="88" y="220" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="110" y="244" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">4</text><rect x="138" y="220" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="160" y="244" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">6</text><rect x="188" y="220" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="210" y="244" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">4</text><circle cx="232" cy="256" r="6" fill="#ff6b6b"/><rect x="238" y="220" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="260" y="244" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="13" y="262" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="35" y="286" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><rect x="63" y="262" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="85" y="286" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">5</text><rect x="113" y="262" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="135" y="286" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">10</text><circle cx="157" cy="298" r="6" fill="#f2b134"/><rect x="163" y="262" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="185" y="286" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">10</text><rect x="213" y="262" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="235" y="286" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">5</text><rect x="263" y="262" width="44" height="36" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="285" y="286" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">1</text><circle cx="307" cy="298" r="6" fill="#b18cff"/><rect x="130" y="304" width="60" height="30" rx="4" fill="#2c2437" stroke="#a59cb5" stroke-width="2"/><text x="160" y="325" text-anchor="middle" fill="#a59cb5" font-size="15" font-family="JetBrains Mono, monospace">2026</text></svg>
+      <figcaption class="small" style="text-align:center">choinka z trójkąta Pascala: każda liczba to suma dwóch nad nią</figcaption>
+    </figure>
+  </div>
+  <div class="flakes" aria-hidden="true">
+    <svg width="34" height="34" style="left:2%; top:4%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="22" height="22" style="left:40%; top:7%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="28" height="28" style="left:58%; top:82%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="20" height="20" style="left:8%; top:88%"><use href="#flake" stroke="#a59cb5"/></svg>
+  </div>
+</section>
+
+<section>
+  <h2>Sprawy organizacyjne</h2>
+  <div class="cols" style="grid-template-columns: 1fr 1fr">
+    <div>
+      <h3>Przed świętami</h3>
+      <p style="font-size:0.85em">Do świąt spotykamy się już tylko <b>w piątek i w niedzielę</b>. Potem przerwa świąteczna.</p>
+      <h3 style="margin-top:0.9em">Szkopuł</h3>
+      <ul style="font-size:0.85em">
+        <li>dokończcie zadania z poprzednich spotkań, przerwa to dobry moment</li>
+        <li>zadanie, które nie dostaje 100 punktów, to świetny powód do pytania</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Pytajcie!</h3>
+      <ul style="font-size:0.85em">
+        <li>na zajęciach, w przerwie i po zajęciach</li>
+        <li>nie ma głupich pytań: jeśli coś jest niejasne dla jednej osoby, zwykle nie jest jasne dla kilku</li>
+      </ul>
+      <h3 style="margin-top:0.9em">Aktywność w piątki i w niedziele</h3>
+      <ul style="font-size:0.85em">
+        <li>dziś dużo piszemy razem na żywo: podpowiadajcie, poprawiajcie, zgłaszajcie pomysły</li>
+        <li>błędny pomysł powiedziany na głos też bardzo pomaga</li>
+      </ul>
+    </div>
+  </div>
+  <div class="takeaway">Najwięcej uczymy się, pisząc kod i rozmawiając o nim, a nie tylko słuchając.</div>
+</section>
+
+<section>
+  <h2>Plan spotkania</h2>
+  <div class="cols c-3" style="font-size:0.85em">
+    <div>
+      <h3>1. Sumy prefiksowe</h3>
+      <ul>
+        <li>przypomnienie</li>
+        <li>fragment o największej sumie</li>
+        <li>zadanie: pierniczki elfów</li>
+      </ul>
+    </div>
+    <div>
+      <h3>2. Two sum: dwie liczby o sumie $S$</h3>
+      <ul>
+        <li>zadanie: dwa prezenty</li>
+        <li>sortowanie i dwa indeksy z dwóch końców</li>
+      </ul>
+    </div>
+    <div>
+      <h3>3. Gąsienica</h3>
+      <ul>
+        <li>przedział, którego oba końce idą tylko w prawo</li>
+        <li>zadanie: Bierki ze Szkopułu</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="section-slide">
+  <div class="num">Część 1</div>
+  <h1>Sumy prefiksowe</h1>
+  <p class="subtitle" style="color:var(--fg-dim)">przypomnienie</p>
+  <div class="flakes" aria-hidden="true">
+    <svg width="30" height="30" style="left:70%; top:20%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="20" height="20" style="left:84%; top:64%"><use href="#flake" stroke="#a59cb5"/></svg>
+  </div>
+</section>
+
+<section>
+  <h2>Suma fragmentu to różnica dwóch sum prefiksowych</h2>
+  <div class="cols" style="grid-template-columns: auto 1fr">
+    <figure style="margin:0">
+<svg viewBox="0 0 720 330" style="width:640px" font-family="Inter, Arial, sans-serif" role="img" aria-label="Suma a[3..5] jako różnica: P[5] = +2 +5 +1 +4 +3 = 15, minus P[2] = 2 + 5 = 7. Wyrazy 2 i 5 występują raz z plusem i raz z minusem, więc się kasują i zostaje 1 + 4 + 3 = 8."><text x="181" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">1</text><rect x="150" y="24" width="62" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2"/><text x="181" y="53" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">2</text><text x="251" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">2</text><rect x="220" y="24" width="62" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2"/><text x="251" y="53" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">5</text><text x="321" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">3</text><rect x="290" y="24" width="62" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="321" y="53" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">1</text><text x="391" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">4</text><rect x="360" y="24" width="62" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="391" y="53" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">4</text><text x="461" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">5</text><rect x="430" y="24" width="62" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="461" y="53" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">3</text><text x="531" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">6</text><rect x="500" y="24" width="62" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2"/><text x="531" y="53" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">6</text><text x="134" y="53" text-anchor="end" fill="#ece8f3" font-size="19"><tspan font-style="italic">a</tspan></text><text x="134" y="129" text-anchor="end" fill="#5fd38d" font-size="19">P[5]</text><rect x="150" y="100" width="62" height="44" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="181" y="129" text-anchor="middle" fill="#5fd38d" font-size="20" font-weight="600">+2</text><rect x="220" y="100" width="62" height="44" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="251" y="129" text-anchor="middle" fill="#5fd38d" font-size="20" font-weight="600">+5</text><rect x="290" y="100" width="62" height="44" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="321" y="129" text-anchor="middle" fill="#5fd38d" font-size="20" font-weight="600">+1</text><rect x="360" y="100" width="62" height="44" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="391" y="129" text-anchor="middle" fill="#5fd38d" font-size="20" font-weight="600">+4</text><rect x="430" y="100" width="62" height="44" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="461" y="129" text-anchor="middle" fill="#5fd38d" font-size="20" font-weight="600">+3</text><text x="512" y="129" fill="#5fd38d" font-size="19" font-weight="600">= 15</text><g class="fragment" data-fragment-index="1"><text x="134" y="189" text-anchor="end" fill="#ff6b6b" font-size="19">− P[2]</text><rect x="150" y="160" width="62" height="44" rx="5" fill="#2c2437" stroke="#ff6b6b" stroke-width="2"/><text x="181" y="189" text-anchor="middle" fill="#ff6b6b" font-size="20" font-weight="600">−2</text><rect x="220" y="160" width="62" height="44" rx="5" fill="#2c2437" stroke="#ff6b6b" stroke-width="2"/><text x="251" y="189" text-anchor="middle" fill="#ff6b6b" font-size="20" font-weight="600">−5</text><text x="302" y="189" fill="#ff6b6b" font-size="19" font-weight="600">= −7</text></g><g class="fragment" data-fragment-index="2"><line x1="156" y1="138" x2="206" y2="106" stroke="#a59cb5" stroke-width="2.5"/><line x1="156" y1="198" x2="206" y2="166" stroke="#a59cb5" stroke-width="2.5"/><text x="216" y="238" text-anchor="middle" fill="#a59cb5" font-size="15">+ i − się znoszą</text><line x1="226" y1="138" x2="276" y2="106" stroke="#a59cb5" stroke-width="2.5"/><line x1="226" y1="198" x2="276" y2="166" stroke="#a59cb5" stroke-width="2.5"/><text x="134" y="279" text-anchor="end" fill="#f2b134" font-size="19">zostaje</text><rect x="150" y="250" width="62" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2" stroke-dasharray="5 4"/><rect x="220" y="250" width="62" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2" stroke-dasharray="5 4"/><rect x="290" y="250" width="62" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="321" y="279" text-anchor="middle" fill="#f2b134" font-size="20" font-weight="600">1</text><rect x="360" y="250" width="62" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="391" y="279" text-anchor="middle" fill="#f2b134" font-size="20" font-weight="600">4</text><rect x="430" y="250" width="62" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="461" y="279" text-anchor="middle" fill="#f2b134" font-size="20" font-weight="600">3</text><text x="512" y="279" fill="#f2b134" font-size="19" font-weight="600">= 8 = 15 − 7</text></g></svg>
+    </figure>
+    <div style="font-size:0.82em">
+      <p class="small">Fragment $a[l..r]$ to kolejne elementy $a[l], a[l+1], \dots, a[r]$.</p>
+      <p>Numerujemy od 1: $a[1], \dots, a[n]$. $P[i]$ to suma pierwszych $i$ liczb: $$P[0] = 0, \quad P[i] = P[i-1] + a[i]$$</p>
+      <p>$\textcolor{#5fd38d}{P[r]}$ to suma od $a[1]$ do $a[r]$, a $\textcolor{#ff6b6b}{P[l-1]}$ to suma od $a[1]$ do $a[l-1]$. Gdy odejmiemy, elementy od $a[1]$ do $a[l-1]$ się zniosą i zostanie sam fragment: $$a[l] + \dots + a[r] = \textcolor{#5fd38d}{P[r]} - \textcolor{#ff6b6b}{P[l-1]}$$</p>
+      <p class="small">Tablicę $P$ liczymy raz, w $O(n)$. Potem sumę dowolnego fragmentu dostajemy w $O(1)$.</p>
+    </div>
+  </div>
+<pre class="code" style="font-size:0.7em"><code>vector&lt;long long&gt; pref(n + 1, 0);   <span class="c">// pref[0] = 0, liczby w a[1..n]</span>
+for (int i = 1; i &lt;= n; i++) pref[i] = pref[i - 1] + a[i];
+<span class="c">// suma a[l..r]:  pref[r] - pref[l - 1]</span></code></pre>
+</section>
+
+<section>
+  <h2>Dlaczego numerujemy od 1 i dokładamy $P[0] = 0$?</h2>
+  <div class="cols" style="grid-template-columns: auto 1fr; align-items:center">
+    <figure style="margin:0">
+<svg viewBox="0 0 600 300" style="width:600px" font-family="Inter, Arial, sans-serif" role="img" aria-label="Liczby 2 5 1 4 3 6 o numerach 1 do 6 stoją między płotkami 0 do 6. Na płotku i zapisana jest suma P[i] liczb na lewo od niego: 0 2 7 8 12 15 21. Fragment a[3..5] leży między płotkiem 2 a 5, więc jego suma to P[5] − P[2] = 8. Fragment a[1..2] leży między płotkiem 0 a 2: P[2] − P[0] = 7.">
+<text x="82" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">1</text>
+<rect x="48" y="26" width="68" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2"/><text x="82" y="55" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">2</text>
+<text x="166" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">2</text>
+<rect x="132" y="26" width="68" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2"/><text x="166" y="55" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">5</text>
+<text x="250" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">3</text>
+<rect x="216" y="26" width="68" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="250" y="55" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">1</text>
+<text x="334" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">4</text>
+<rect x="300" y="26" width="68" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="334" y="55" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">4</text>
+<text x="418" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">5</text>
+<rect x="384" y="26" width="68" height="44" rx="5" fill="#2c2437" stroke="#f2b134" stroke-width="2"/><text x="418" y="55" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">3</text>
+<text x="502" y="16" text-anchor="middle" fill="#a59cb5" font-size="14">6</text>
+<rect x="468" y="26" width="68" height="44" rx="5" fill="#2c2437" stroke="#3f3550" stroke-width="2"/><text x="502" y="55" text-anchor="middle" fill="#ece8f3" font-size="20" font-weight="600">6</text>
+<text x="26" y="55" text-anchor="end" fill="#ece8f3" font-size="19" font-style="italic">a</text>
+<line x1="40" y1="18" x2="40" y2="98" stroke="#5fd38d" stroke-width="3"/>
+<text x="40" y="118" text-anchor="middle" fill="#5fd38d" font-size="14">P[0]</text>
+<rect x="18" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#5fd38d" stroke-width="2"/><text x="40" y="148" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">0</text>
+<line x1="124" y1="18" x2="124" y2="98" stroke="#b18cff" stroke-width="3"/>
+<text x="124" y="118" text-anchor="middle" fill="#b18cff" font-size="14">P[1]</text>
+<rect x="102" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#b18cff" stroke-width="2"/><text x="124" y="148" text-anchor="middle" fill="#b18cff" font-size="17" font-weight="600">2</text>
+<line x1="208" y1="18" x2="208" y2="98" stroke="#b18cff" stroke-width="3"/>
+<text x="208" y="118" text-anchor="middle" fill="#b18cff" font-size="14">P[2]</text>
+<rect x="186" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#b18cff" stroke-width="2"/><text x="208" y="148" text-anchor="middle" fill="#b18cff" font-size="17" font-weight="600">7</text>
+<line x1="292" y1="18" x2="292" y2="98" stroke="#b18cff" stroke-width="3"/>
+<text x="292" y="118" text-anchor="middle" fill="#b18cff" font-size="14">P[3]</text>
+<rect x="270" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#b18cff" stroke-width="2"/><text x="292" y="148" text-anchor="middle" fill="#b18cff" font-size="17" font-weight="600">8</text>
+<line x1="376" y1="18" x2="376" y2="98" stroke="#b18cff" stroke-width="3"/>
+<text x="376" y="118" text-anchor="middle" fill="#b18cff" font-size="14">P[4]</text>
+<rect x="354" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#b18cff" stroke-width="2"/><text x="376" y="148" text-anchor="middle" fill="#b18cff" font-size="17" font-weight="600">12</text>
+<line x1="460" y1="18" x2="460" y2="98" stroke="#b18cff" stroke-width="3"/>
+<text x="460" y="118" text-anchor="middle" fill="#b18cff" font-size="14">P[5]</text>
+<rect x="438" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#b18cff" stroke-width="2"/><text x="460" y="148" text-anchor="middle" fill="#b18cff" font-size="17" font-weight="600">15</text>
+<line x1="544" y1="18" x2="544" y2="98" stroke="#b18cff" stroke-width="3"/>
+<text x="544" y="118" text-anchor="middle" fill="#b18cff" font-size="14">P[6]</text>
+<rect x="522" y="126" width="44" height="32" rx="5" fill="#2c2437" stroke="#b18cff" stroke-width="2"/><text x="544" y="148" text-anchor="middle" fill="#b18cff" font-size="17" font-weight="600">21</text>
+<g class="fragment" data-fragment-index="1"><path d="M208 176 v10 H460 v-10" fill="none" stroke="#f2b134" stroke-width="2.5"/><text x="334.0" y="210" text-anchor="middle" fill="#f2b134" font-size="17" font-weight="600">a[3..5] = P[5] − P[2] = 15 − 7 = 8</text></g>
+<g class="fragment" data-fragment-index="2"><path d="M40 236 v10 H208 v-10" fill="none" stroke="#5fd38d" stroke-width="2.5"/><text x="124.0" y="270" text-anchor="middle" fill="#5fd38d" font-size="17" font-weight="600">a[1..2] = P[2] − P[0] = 7 − 0 = 7</text></g>
+</svg>
+    </figure>
+    <div style="font-size:0.78em">
+      <p>Liczby stoją między płotkami: $a[i]$ leży między płotkiem $i - 1$ a $i$. Na płotku $i$ piszemy $P[i]$, sumę wszystkiego na lewo od niego.</p>
+      <p class="fragment" data-fragment-index="1">Fragment $a[l..r]$ leży między płotkiem $l - 1$ a $r$, więc jego suma to różnica dwóch płotków: $P[r] - P[l-1]$.</p>
+      <p class="fragment" data-fragment-index="2"><span class="green">$P[0] = 0$</span> to płotek przed pierwszą liczbą: nic jeszcze nie dodaliśmy. Dzięki niemu ten sam wzór działa dla fragmentu od samego początku, $l = 1$.</p>
+    </div>
+  </div>
+  <div class="cols fragment" data-fragment-index="3" style="margin-top:0.2em">
+<pre class="code" style="font-size:0.62em; margin:0"><code><span class="c">// od 0, bez P[0]: P[i] = a[0] + ... + a[i]</span>
+if (l == 0) s = P[r];   <span class="c">// P[-1] nie istnieje</span>
+else        s = P[r] - P[l - 1];</code></pre>
+<pre class="code" style="font-size:0.62em; margin:0"><code><span class="c">// od 1, z P[0] = 0: P[i] = a[1] + ... + a[i]</span>
+s = P[r] - P[l - 1];   <span class="c">// zawsze, bez wyjątków</span></code></pre>
+  </div>
+  <p class="small fragment" data-fragment-index="3">$n$ liczb to $n + 1$ płotków, dlatego tablica $P$ ma rozmiar $n + 1$.</p>
+</section>
+
+<section>
+  <h2>Zadanie na rozgrzewkę: fragment o największej sumie</h2>
+  <p style="font-size:0.85em">Dana jest tablica $n$ liczb całkowitych, także <b>ujemnych</b>. Znajdź niepusty fragment $a[l..r]$ o największej sumie.</p>
+  <div class="cols" style="grid-template-columns: 1fr 1fr">
+    <div class="box" style="font-size:0.8em">
+      <p style="margin-top:0">Przykład: $a = 2\ \ {-5}\ \ 3\ \ {-1}\ \ 4\ \ {-2}\ \ 1\ \ {-6}\ \ 2$</p>
+      <p class="fragment">Najlepszy jest $a[3..5] = 3 - 1 + 4 = 6$.</p>
+    </div>
+    <div style="font-size:0.8em">
+      <ul>
+        <li>sprawdzamy każdy fragment i sumujemy go pętlą: $O(n^3)$</li>
+        <li>sprawdzamy każdy fragment, ale sumę bierzemy z $P$ w $O(1)$: $O(n^2)$</li>
+      </ul>
+      <div class="question">A da się w $O(n)$?</div>
+    </div>
+  </div>
+  <p class="fragment" style="font-size:0.85em">Ustalmy prawy koniec $r$. Suma fragmentu to $P[r] - P[l-1]$, a $P[r]$ się nie zmienia, więc wynik jest największy, gdy odejmujemy <b>najmniejszą</b> sumę spośród $P[0], \dots, P[r-1]$. Idąc od lewej, to minimum wystarczy pamiętać w jednej zmiennej.</p>
+</section>
+
+<section>
+  <h2>Największa suma w $O(n)$: krok po kroku</h2>
+  <table style="font-size:0.72em">
+    <tr><th>$r$</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+    <tr><th>$a[r]$</th><td>$2$</td><td>$-5$</td><td class="accent">$3$</td><td class="accent">$-1$</td><td class="accent">$4$</td><td>$-2$</td><td>$1$</td><td>$-6$</td><td>$2$</td></tr>
+    <tr><th>$P[r]$</th><td>$2$</td><td>$-3$</td><td>$0$</td><td>$-1$</td><td class="accent">$3$</td><td>$1$</td><td>$2$</td><td>$-4$</td><td>$-2$</td></tr>
+    <tr><th>$\min P[0..r-1]$</th><td>$0$</td><td>$0$</td><td class="accent">$-3$</td><td>$-3$</td><td>$-3$</td><td>$-3$</td><td>$-3$</td><td>$-3$</td><td>$-4$</td></tr>
+    <tr><th>$P[r] - \min$</th><td>$2$</td><td>$-3$</td><td>$3$</td><td>$2$</td><td class="accent">$6$</td><td>$4$</td><td>$5$</td><td>$-1$</td><td>$2$</td></tr>
+  </table>
+  <div class="cols" style="grid-template-columns: auto 1fr; margin-top:0.3em">
+<pre class="code fragment" style="font-size:0.68em"><code>long long pref = 0, mn = 0;  <span class="c">// pref = P[r], mn = min P[0..r-1]</span>
+long long best = LLONG_MIN;
+for (int r = 1; r &lt;= n; r++) {
+    pref += a[r];
+    best = max(best, pref - mn);
+    mn = min(mn, pref);      <span class="c">// po porównaniu: fragment ma ≥ 1 element</span>
+}
+cout &lt;&lt; best &lt;&lt; "\n";</code></pre>
+    <div style="font-size:0.8em">
+      <p>Najlepszy wynik to $6 = 3 - (-3)$ dla $r = 5$. Minimum to $P[2] = -3$, czyli $l - 1 = 2$ i fragment $a[3..5]$.</p>
+      <p class="small">Jedno przejście, $O(n)$ i bez tablicy $P$. Podobny pomysł ma <b>algorytm Kadane’a</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Zadanie: pierniczki elfów</h2>
+  <p style="font-size:0.85em">W rzędzie stoi $n$ elfów, $i$-ty upiekł $a_i$ pierniczków. Mikołaj wybiera <b>spójną grupę</b> elfów stojących obok siebie i chce zapakować wszystkie ich pierniczki po równo do $k$ paczek, bez reszty.</p>
+  <div class="question">Ile jest fragmentów <span style="white-space:nowrap">$a[l..r]$</span> o sumie podzielnej przez <span style="white-space:nowrap">$k$?</span></div>
+  <div class="cols" style="margin-top:0.6em">
+    <div class="box" style="font-size:0.8em">
+      <p style="margin-top:0">Przykład: $k = 3$, $a = 2\ 5\ 1\ 4\ 3\ 6$.</p>
+      <p>Na przykład $5 + 1 = 6$ i $2 + 5 + 1 + 4 = 12$ są dobre, a $5 + 1 + 4 = 10$ nie.</p>
+      <p class="fragment">Wszystkich dobrych fragmentów jest $7$.</p>
+    </div>
+    <div style="font-size:0.8em">
+      <p>Proste rozwiązanie: sprawdzamy każdy fragment, a jego sumę bierzemy z sum prefiksowych w $O(1)$.</p>
+      <p>Fragmentów jest $\frac{n(n+1)}{2}$, więc to $O(n^2)$.</p>
+      <p class="small">Niech $n \le 10^6$, $k \le 10^6$. Za wolno: potrzebujemy $O(n + k)$.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Fragment jest dobry, gdy $P[r]$ i $P[l-1]$ dają tę samą resztę</h2>
+  <table style="font-size:0.78em">
+    <tr><th>$i$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+    <tr><th>$P[i]$</th><td>0</td><td>2</td><td>7</td><td>8</td><td>12</td><td>15</td><td>21</td></tr>
+    <tr><th>$P[i] \bmod 3$</th><td class="accent">0</td><td style="color:#f07ac8">2</td><td class="blue">1</td><td style="color:#f07ac8">2</td><td class="accent">0</td><td class="accent">0</td><td class="accent">0</td></tr>
+  </table>
+  <div class="cols" style="font-size:0.8em; margin-top:0.3em">
+    <div>
+      <p>Suma fragmentu $a[2..3]$ to $P[3] - P[1] = 8 - 2$. Obie sumy dają resztę $2$ z dzielenia przez $3$:</p>
+      <p>$$8 - 2 = (2 \cdot 3 + \textcolor{#f07ac8}{2}) - (0 \cdot 3 + \textcolor{#f07ac8}{2}) = 2 \cdot 3$$</p>
+      <p>Reszty są równe, więc przy odejmowaniu się znoszą. Zostaje wielokrotność $3$, czyli fragment $5 + 1$ dzieli się przez $3$.</p>
+      <p class="small">A $P[4] - P[1] = 12 - 2 = 10$: reszty $0$ i $2$ są różne, więc $10$ nie dzieli się przez $3$.</p>
+    </div>
+    <div class="fragment">
+      <p>Każda para sum prefiksowych o tej samej reszcie to jeden dobry fragment. Liczymy takie pary:</p>
+      <ul>
+        <li>resztę $0$ (żółte) mają $4$ sumy, czyli $\frac{4 \cdot 3}{2} = 6$ par</li>
+        <li>resztę $2$ (różowe) mają $2$ sumy, czyli $1$ para</li>
+        <li>resztę $1$ (fioletowe) ma jedna suma, nie ma pary</li>
+      </ul>
+      <p>To daje $7$ fragmentów, tak jak w przykładzie.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Pierniczki w $O(n + k)$: liczymy reszty po kolei</h2>
+  <table style="font-size:0.7em">
+    <tr><th>$r$</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+    <tr><th>$a[r]$</th><td>–</td><td>$2$</td><td>$5$</td><td>$1$</td><td>$4$</td><td>$3$</td><td class="accent">$6$</td></tr>
+    <tr><th>$P[r]$</th><td class="green">$0$</td><td>$2$</td><td>$7$</td><td>$8$</td><td>$12$</td><td>$15$</td><td class="accent">$21$</td></tr>
+    <tr><th>reszta $P[r] \bmod 3$</th><td class="green">$0$</td><td>$2$</td><td>$1$</td><td>$2$</td><td>$0$</td><td>$0$</td><td class="accent">$0$</td></tr>
+    <tr><th>wcześniej z tą resztą</th><td>–</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$1$</td><td>$2$</td><td class="accent">$3$</td></tr>
+    <tr><th>wynik</th><td>$0$</td><td>$0$</td><td>$0$</td><td>$1$</td><td>$2$</td><td>$4$</td><td class="accent">$7$</td></tr>
+  </table>
+  <div class="cols" style="grid-template-columns: auto 1fr; margin-top:0.3em">
+<pre class="code fragment" style="font-size:0.6em"><code><span class="c">// ile[x] = ile było już sum prefiksowych z resztą x</span>
+vector&lt;long long&gt; ile(k, 0);
+ile[0] = 1;                       <span class="c">// P[0] = 0 ma resztę 0</span>
+long long reszta = 0, wynik = 0;
+for (int r = 1; r &lt;= n; r++) {
+    reszta = (reszta + a[r]) % k;  <span class="c">// reszta z P[r]</span>
+    wynik += ile[reszta];          <span class="c">// P[r] z każdą wcześniejszą</span>
+                                   <span class="c">// o tej reszcie = 1 fragment</span>
+    ile[reszta]++;                 <span class="c">// P[r] dołącza do „wcześniejszych”</span>
+}
+cout &lt;&lt; wynik &lt;&lt; "\n";</code></pre>
+    <div style="font-size:0.78em">
+      <p>Dla $r = 6$ reszta $0$ była już $3$ razy ($P[0]$, $P[4]$, $P[5]$), więc dochodzą $3$ fragmenty: $a[1..6]$, $a[5..6]$ i $a[6..6]$.</p>
+      <p class="small">Bez <code>ile[0] = 1</code> zgubimy fragmenty od samego początku, np. $2 + 5 + 1 + 4 = 12$. To znowu zasługa $P[0] = 0$.</p>
+      <p class="small">Jedno przejście po tablicy i tablica <code>ile</code> rozmiaru $k$: $O(n + k)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="section-slide">
+  <div class="num">Część 2</div>
+  <h1>Two sum</h1>
+  <p class="subtitle" style="color:var(--fg-dim)">czy są dwie liczby o sumie $S$? sortowanie i dwa wskaźniki</p>
+  <div class="flakes" aria-hidden="true">
+    <svg width="30" height="30" style="left:66%; top:24%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="22" height="22" style="left:80%; top:60%"><use href="#flake" stroke="#a59cb5"/></svg>
+  </div>
+</section>
+
+<section>
+  <h2>Dwa prezenty za dokładnie $S$ złotych</h2>
+  <p style="font-size:0.85em">W sklepie jest $n$ prezentów o cenach $a_0, \dots, a_{n-1}$. Chcemy kupić <b>dwa różne</b> prezenty i wydać dokładnie $S$ zł. Czy się da?</p>
+  <div class="cols" style="grid-template-columns: auto 1fr">
+<pre class="code"><code>for (int i = 0; i &lt; n; i++)
+    for (int j = i + 1; j &lt; n; j++)
+        if (a[i] + a[j] == S)
+            znalezione = true;</code></pre>
+    <div style="font-size:0.85em">
+      <p>Każda para: $O(n^2)$. Dla $n = 10^6$ za wolno.</p>
+      <div class="question">Co już wcześniej pomagało nam w zadaniach o parach liczb?</div>
+      <p class="fragment">Sortowanie! W posortowanej tablicy wystarczy jedno przejście: jeden indeks idzie od lewej, drugi od prawej.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Dwa wskaźniki: jeden od lewej, drugi od prawej</h2>
+  <div class="cols" style="grid-template-columns: auto 1fr">
+    <div data-widget="pointers" data-config='{"mode":"twosum","array":[7,9,12,18,21,30,35,44],"target":39,"width":560,"height":190,"step":0}'></div>
+    <div style="font-size:0.8em">
+      <p class="small">„Wskaźnik” to tu po prostu indeks w tablicy, zmienna $l$ albo $r$ (nie wskaźnik z C++).</p>
+      <p>Ceny po posortowaniu, $S = 39$. Na start $l$ stoi na pierwszej cenie, a $r$ na ostatniej.</p>
+      <ul>
+        <li>$a[l] + a[r] &lt; S$: przesuń $l$ w prawo</li>
+        <li>$a[l] + a[r] &gt; S$: przesuń $r$ w lewo</li>
+        <li>równe: znalezione</li>
+      </ul>
+      <p class="small">niebieski: $l$ · różowy: $r$ · przyciemnione: ceny, które na pewno nie są w szukanej parze · żółty: znaleziona para ($9 + 30$)</p>
+    </div>
+  </div>
+  <div class="question">Dlaczego wolno wykluczyć $a[l]$, gdy suma jest za mała?</div>
+  <p class="fragment" style="font-size:0.85em">Największym partnerem dla $a[l]$, jaki jeszcze został, jest $a[r]$. Skoro nawet z nim suma jest za mała, $a[l]$ nie pasuje do nikogo. Tak samo, gdy suma jest za duża: nawet z najmniejszym pozostałym $a[l]$ wychodzi za dużo, więc $a[r]$ odpada.</p>
+</section>
+
+<section>
+  <h2>Two sum w $O(n \log n)$: krok po kroku</h2>
+  <table style="font-size:0.7em">
+    <tr><th>krok</th><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+    <tr><th>$l$, $r$</th><td>$0$, $7$</td><td>$0$, $6$</td><td>$0$, $5$</td><td class="accent">$1$, $5$</td></tr>
+    <tr><th>$a[l] + a[r]$</th><td>$7 + 44 = 51$</td><td>$7 + 35 = 42$</td><td>$7 + 30 = 37$</td><td class="accent">$9 + 30 = 39$</td></tr>
+    <tr><th>porównanie z $S = 39$</th><td>za dużo</td><td>za dużo</td><td>za mało</td><td class="accent">równe</td></tr>
+    <tr><th>ruch</th><td>$r$ w lewo</td><td>$r$ w lewo</td><td>$l$ w prawo</td><td class="accent">znalezione</td></tr>
+  </table>
+  <div class="cols" style="grid-template-columns: auto 1fr; margin-top:0.3em">
+<pre class="code fragment" style="font-size:0.64em"><code>sort(a.begin(), a.end());
+int l = 0, r = n - 1;
+bool jest = false;
+while (l &lt; r) {
+    long long s = 1LL * a[l] + a[r];
+    if (s == S) { jest = true; break; }
+    if (s &lt; S) l++;    <span class="c">// a[l] za małe nawet z a[r]</span>
+    else r--;          <span class="c">// a[r] za duże nawet z a[l]</span>
+}</code></pre>
+    <div style="font-size:0.78em">
+      <p>Para $9 + 30$ znaleziona w $4$ krokach. Sprawdzanie wszystkich par to $\frac{8 \cdot 7}{2} = 28$ sprawdzeń.</p>
+      <ul class="small">
+        <li>sortowanie $O(n \log n)$, pętla najwyżej $n - 1$ kroków</li>
+        <li><code>1LL *</code>: przy cenach rzędu $10^9$ suma nie mieści się w <code>int</code></li>
+      </ul>
+      <div class="question">Sortowanie miesza kolejność. Jak wypisać numery prezentów z wejścia?</div>
+      <p class="fragment small">Sortujemy pary <code>(cena, numer)</code>: każda cena „pamięta” swój numer z wejścia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section class="section-slide">
+  <div class="num">Część 3</div>
+  <h1>Gąsienica</h1>
+  <p class="subtitle" style="color:var(--fg-dim)">oba końce przedziału przesuwają się tylko w prawo</p>
+  <div class="flakes" aria-hidden="true">
+    <svg width="30" height="30" style="left:64%; top:22%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="22" height="22" style="left:82%; top:62%"><use href="#flake" stroke="#a59cb5"/></svg>
+  </div>
+</section>
+
+<section>
+  <h2>Gąsienica: końce przedziału $[l, r]$ idą tylko w prawo</h2>
+  <div class="cols" style="grid-template-columns: auto 1fr; align-items:start">
+    <div style="max-width:440px">
+<pre class="code" style="font-size:0.56em; margin-top:0"><code>int l = 0;
+for (int r = 0; r &lt; n; r++) {
+    <span class="c">// dokładamy a[r] z prawej</span>
+    while (<span class="c">/* [l, r] nie jest dobry */</span>)
+        l++;      <span class="c">// usuwamy a[l] z lewej</span>
+    <span class="c">// [l, r] to najdłuższy dobry</span>
+    <span class="c">// przedział kończący się na r</span>
+}</code></pre>
+      <div style="font-size:0.66em">
+        <p>Jak gąsienica: najpierw wysuwamy przód ($r$), potem podciągamy tył ($l$). „Dobry” przedział spełnia warunek z zadania, np. suma $\le S$.</p>
+        <p>Działa, gdy z dobrego przedziału po skróceniu zawsze zostaje dobry. Wtedy po przesunięciu $r$ w prawo nie trzeba cofać $l$.</p>
+      </div>
+    </div>
+    <div>
+      <div data-widget="pointers" data-config='{"mode":"gasienica","array":[2,3,1,1,2,4,1,1,1,2],"target":5,"width":640,"height":232,"step":-1}'></div>
+      <p class="small" style="margin:0">Najdłuższy fragment o sumie $\le 5$ · czerwona ramka: suma za duża · zielona klamra: najdłuższy do tej pory</p>
+      <div class="question" style="margin-top:0.4em; font-size:0.8em">Pętla w pętli, a jednak $O(n)$. Dlaczego?</div>
+      <p class="fragment" style="font-size:0.72em; margin:0.2em 0 0">$l$ tylko rośnie i nie przekroczy $n$, więc <code>l++</code> wykona się łącznie najwyżej $n$ razy, a nie $n$ razy dla każdego $r$.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Zadanie: Bierki</h2>
+  <p style="font-size:0.85em">Jaś ma w worku $n$ bierek o długościach $d_1, \dots, d_n$. Losuje trzy i chce zbudować z nich trójkąt. Część bierek musi wyrzucić tak, żeby <b>z każdych trzech</b> pozostałych dało się zbudować trójkąt. Ile najwięcej bierek może zostać?</p>
+  <div class="cols" style="grid-template-columns: auto 1fr">
+    <div class="box" style="font-size:0.75em">
+      <p style="margin-top:0">Przykład: $7\ 1\ 2\ 8\ 10\ 6\ 1\ 7\ 9\ 9$</p>
+      <p>Odpowiedź: $7$</p>
+    </div>
+    <div style="font-size:0.8em">
+      <div class="question" style="margin-top:0">Które $7$ bierek zostawić?</div>
+      <p class="fragment">$6\ 7\ 7\ 8\ 9\ 9\ 10$: dwie najkrótsze razem są dłuższe od najdłuższej, $6 + 7 = 13 &gt; 10$.</p>
+    </div>
+  </div>
+  <p class="small" style="margin-top:0.8em">Zadanie <code>bie</code> z II etapu I Olimpiady Informatycznej Gimnazjalistów · <a href="https://szkopul.edu.pl/problemset/problem/KiEvCpZBaUNRCp6oTZx2oAQ4/site/">treść na Szkopule</a> · omówienie: <a href="https://oki.org.pl/bierki/">oki.org.pl/bierki</a> (zajrzyjcie dopiero po próbie)</p>
+</section>
+
+<section>
+  <h2>Po posortowaniu wystarczy sprawdzić trzy bierki</h2>
+  <div style="font-size:0.85em">
+    <p>Z odcinków $x \le y \le z$ zbudujemy trójkąt wtedy i tylko wtedy, gdy $x + y &gt; z$.</p>
+    <ol>
+      <li class="fragment">Najtrudniej o trójkąt z <b>dwóch najkrótszych i najdłuższej</b> bierki: mają najmniejsze $x + y$ i największe $z$. Jeśli dla nich $x + y &gt; z$, to dla każdej innej trójki też.</li>
+      <li class="fragment">Jeśli najkrótsza zostawiona bierka ma długość $d_l$, a najdłuższa $d_r$, opłaca się zostawić <b>wszystkie</b> bierki o długościach pomiędzy: nie zmieniają ani dwóch najkrótszych, ani najdłuższej.</li>
+      <li class="fragment">Więc sortujemy długości i szukamy najdłuższego przedziału $[l, r]$, w którym $d_l + d_{l+1} &gt; d_r$.</li>
+      <li class="fragment">Gdy przesuwamy $r$ w prawo, $d_r$ nie maleje, więc warunek jest coraz trudniejszy i $l$ nigdy nie musi się cofać: <b>gąsienica</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2>Gąsienica na przykładzie</h2>
+  <div data-widget="pointers" data-config='{"mode":"bierki","array":[1,1,2,6,7,7,8,9,9,10],"width":760,"height":200,"step":-1}'></div>
+  <p class="small">Posortowane bierki z przykładu. Niebieski: $l$ · różowy: $r$ · żółta klamra: przedział $[l, r]$ · zielona: najdłuższy dobry przedział do tej pory. Gdy $d_l + d_{l+1} \le d_r$, przesuwamy $l$ w prawo.</p>
+</section>
+
+<section>
+  <h2>Bierki w $O(n \log n)$: krok po kroku</h2>
+  <p class="small" style="margin:0">Posortowane: $d = 1\ 1\ 2\ 6\ 7\ 7\ 8\ 9\ 9\ 10$ (numery od $0$). Dla $r &lt; 2$ zostają najwyżej dwie bierki, więc zaczynamy od $r = 2$.</p>
+  <table style="font-size:0.7em">
+    <tr><th>$r$</th><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr>
+    <tr><th>$d[r]$</th><td>$2$</td><td>$6$</td><td>$7$</td><td>$7$</td><td>$8$</td><td>$9$</td><td>$9$</td><td class="accent">$10$</td></tr>
+    <tr><th>$l$ po przesunięciu</th><td>$1$</td><td>$2$</td><td>$2$</td><td>$2$</td><td>$3$</td><td>$3$</td><td>$3$</td><td class="accent">$3$</td></tr>
+    <tr><th>$d[l] + d[l+1]$</th><td>$3$</td><td>$8$</td><td>$8$</td><td>$8$</td><td>$13$</td><td>$13$</td><td>$13$</td><td class="accent">$13$</td></tr>
+    <tr><th>bierek w $[l, r]$</th><td>$2$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$4$</td><td>$5$</td><td>$6$</td><td class="accent">$7$</td></tr>
+  </table>
+  <div class="cols" style="grid-template-columns: auto 1fr; margin-top:0.3em">
+<pre class="code fragment" style="font-size:0.64em"><code>sort(d.begin(), d.end());
+int l = 0, best = min(n, 2);
+for (int r = 2; r &lt; n; r++) {
+    while (d[l] + d[l + 1] &lt;= d[r])
+        l++;     <span class="c">// z d[l], d[l+1], d[r] nie ma trójkąta</span>
+    best = max(best, r - l + 1);
+}
+cout &lt;&lt; best &lt;&lt; "\n";</code></pre>
+    <div style="font-size:0.78em">
+      <p>Wynik $7$: przedział $[3, 9]$, czyli bierki $6\ 7\ 7\ 8\ 9\ 9\ 10$.</p>
+      <p class="small">Pętla <code>while</code> zatrzyma się najpóźniej na $l = r - 1$, bo $d[r-1] + d[r] &gt; d[r]$. Dlatego <code>d[l + 1]</code> nigdy nie wyjdzie poza tablicę.</p>
+      <p class="small">$l$ przesuwa się łącznie najwyżej $n$ razy, więc po sortowaniu wszystko trwa $O(n)$.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section>
+  <h2>Podsumowanie</h2>
+  <div class="cols">
+    <div>
+      <h3>Sumy prefiksowe</h3>
+      <ul style="font-size:0.8em">
+        <li>suma fragmentu: $P[r] - P[l-1]$ w $O(1)$, dzięki $P[0] = 0$ bez wyjątków</li>
+        <li>największa suma: dla każdego $r$ od $P[r]$ odejmujemy najmniejszą wcześniejszą sumę prefiksową</li>
+        <li>suma $a[l..r]$ dzieli się przez $k$, gdy $P[r]$ i $P[l-1]$ dają tę samą resztę z dzielenia przez $k$</li>
+        <li>zamiast sprawdzać każdą parę, zliczamy, ile sum dało każdą resztę: $O(n + k)$</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Dwa wskaźniki</h3>
+      <ul style="font-size:0.8em">
+        <li>two sum: sortujemy, $l$ idzie od lewej, $r$ od prawej, $O(n \log n)$</li>
+        <li>gąsienica: $l$ i $r$ idą tylko w prawo; działa, gdy skrócony dobry przedział dalej jest dobry</li>
+        <li>każdy wskaźnik przesuwa się najwyżej $n$ razy, więc razem $O(n)$</li>
+      </ul>
+    </div>
+  </div>
+  <div class="takeaway">Gdy zadanie pyta o parę liczb albo o fragment tablicy, sprawdź: czy da się tak ustawić dwa indeksy, żeby każdy szedł tylko w jedną stronę? Wtedy zamiast $O(n^2)$ wystarczy $O(n)$.</div>
+</section>
+
+<section>
+  <h2>Zadania na przerwę świąteczną <span class="dim" style="font-size:0.6em">· na kartce, bez komputera</span></h2>
+  <ol style="font-size:0.7em">
+    <li><b>Kalendarz adwentowy</b> ★<br>W okienkach na dni $1..8$ jest kolejno $3\ 1\ 4\ 1\ 5\ 9\ 2\ 6$ czekoladek. Wypisz tabelę $P[0..8]$. Ile czekoladek jest w okienkach od dnia $3$ do $6$? Policz to, odejmując tylko dwie liczby z tabeli, i wskaż, które to płotki. <span class="dim">(Sprawdzenie: $19$.)</span></li>
+    <li style="margin-top:0.5em"><b>Parzyste porcje</b> ★<br>W tym samym kalendarzu: ile jest spójnych przedziałów dni z parzystą liczbą czekoladek? Nie wypisuj wszystkich $36$, tylko użyj reszt z dzielenia $P$ przez $2$, jak w pierniczkach. <span class="dim">(Sprawdzenie: $16$.)</span></li>
+    <li style="margin-top:0.5em"><b>Łakomy elf</b> ★★<br>Jeden z elfów zjadł więcej pierniczków, niż upiekł, więc ma ich ujemnie: $a = 2\ {-4}\ 1$, $k = 3$. Ile jest dobrych fragmentów? Przejdź nasz kod krok po kroku: jaką resztę da w C++ <code>(-2) % 3</code> i co się stanie z <code>ile[reszta]</code>? Jak naprawić to jedną linijką?</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Zadania na przerwę świąteczną <span class="dim" style="font-size:0.6em">· ciąg dalszy</span></h2>
+  <ol start="4" style="font-size:0.7em">
+    <li><b>Prezenty od babci</b> ★★<br>Babcia ma ceny $1\ 2\ 2\ 3\ 3\ 3$ i chce wydać dokładnie $S = 5$ zł na dwa prezenty. Na ile sposobów może wybrać parę? <span class="dim">(Sprawdzenie: $6$.)</span> Dlaczego nasze dwa wskaźniki znajdą tylko jedną parę? Co robić, gdy powtarzają się ceny, a co, gdy $a[l] = a[r]$, np. dla $2\ 2\ 2\ 2$ i $S = 4$?</li>
+    <li style="margin-top:0.5em"><b>Lampki na choince</b> ★★<br>Łańcuch lampek to ciąg $1$ (świeci) i $0$ (zepsuta). Chcemy, żeby $k$ świecących lampek stało obok siebie, wypinając jak najmniej zepsutych. Dla $1\ 0\ 0\ 1\ 0\ 1\ 1$ i $k = 3$ odpowiedź to $1$. Opisz rozwiązanie w $O(n)$: które przedziały wystarczy sprawdzić i jak je przesuwać?</li>
+    <li style="margin-top:0.5em"><b>Sanie Mikołaja</b> ★★<br>Na taśmie leżą paczki o wagach $2\ 3\ 1\ 2\ 4\ 3$. Mikołaj zdejmuje kilka paczek leżących obok siebie, razem co najmniej $7$ kg, i chce zdjąć jak najmniej paczek. Przejdź gąsienicę ręcznie, zapisując $(l, r)$ w każdym kroku. <span class="dim">(Sprawdzenie: $2$.)</span> Teraz część paczek to balony z helem o ujemnej wadze. Znajdź przykład, w którym gąsienica się myli.</li>
+    <li style="margin-top:0.5em"><b>Zjazd na nartach</b> ★★★<br>Trasa ma $n$ odcinków, odcinek $i$ daje $a_i$ radości (podjazd daje ujemną). Chcemy zjazd z <b>co najmniej $L$</b> kolejnych odcinków i jak największą radość. Dla $2\ {-5}\ 3\ {-1}\ 4\ {-2}\ 1\ {-6}\ 2$ i $L = 4$ odpowiedź to $5$. Jak zmienić kod z „pamiętamy najmniejszą sumę prefiksową”?</li>
+  </ol>
+</section>
+
+<section id="feedback" class="title-slide">
+  <h1>Wasza opinia</h1>
+  <div style="display:flex; align-items:center; gap:1.5em; margin-top:0.5em">
+    <img src="../assets/ankieta-05-qr.svg" alt="Kod QR prowadzący do ankiety: forms.gle/UJdgx7Q2Ms1Gd85k8" style="width:340px; height:340px; box-sizing:content-box; padding:18px; background:#fff; border-radius:8px; margin:0">
+    <div>
+      <p>Poświęćcie minutę: wasze uwagi pomogą nam przygotować kolejne spotkanie.</p>
+      <p style="font-family:var(--mono); font-size:1.1em"><a href="https://forms.gle/UJdgx7Q2Ms1Gd85k8">forms.gle/UJdgx7Q2Ms1Gd85k8</a></p>
+      <p class="small" style="margin-top:1.2em">Wesołych świąt! Ze mną widzimy się po przerwie, a z Joasią jeszcze w niedzielę.</p>
+    </div>
+  </div>
+  <div class="flakes" aria-hidden="true">
+    <svg width="30" height="30" style="left:78%; top:8%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="22" height="22" style="left:90%; top:80%"><use href="#flake" stroke="#a59cb5"/></svg>
+    <svg width="26" height="26" style="left:4%; top:86%"><use href="#flake" stroke="#a59cb5"/></svg>
+  </div>
+</section>
+
+</div></div>
+<script type="module" src="../shared/deck.js"></script>
+</body>
+</html>

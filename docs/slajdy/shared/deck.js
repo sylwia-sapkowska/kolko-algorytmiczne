@@ -11,6 +11,7 @@ const widgetModules = {
   nim: () => import('./widgets/nim.js'),
   sort: () => import('./widgets/sort.js'),
   growth: () => import('./widgets/growth.js'),
+  pointers: () => import('./widgets/pointers.js'),
 };
 
 function renderMath(root) {
